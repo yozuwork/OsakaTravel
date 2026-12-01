@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>參考分頁檢查</title></head><body><div id="root"></div><script type="module">
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router/dom';
+import { router } from '/src/router.jsx';
+import { useTripStore } from '/src/stores/tripStore.js';
+import { modal } from '/src/stores/modalStore.js';
+import '/src/styles/style.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+// Uses sample state without starting authentication or any Firebase sync.
+window.location.hash = '#/references';
+window.referencePreview = { store: useTripStore, modal };
+createRoot(document.getElementById('root')).render(React.createElement(RouterProvider, { router }));
+</script></body></html>

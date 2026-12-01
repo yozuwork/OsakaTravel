@@ -25,7 +25,8 @@ export const MORE_ITEMS = [
   { to: '/stay', label: '住宿', en: 'STAY', icon: 'bed' },
   { to: '/map', label: '地圖', en: 'MAP', icon: 'map' },
   { to: '/transit', label: '交通', en: 'TRANSIT', icon: 'train' },
-  { to: '/booking', label: '機票', en: 'BOOKING', bi: 'airplane' }
+  { to: '/booking', label: '機票', en: 'BOOKING', bi: 'airplane' },
+  { to: '/references', label: '參考', en: 'OSAKA GUIDE', bi: 'journal-bookmark' }
 ];
 
 /** 待辦與清單的子分頁（對應 /todo/*） */
