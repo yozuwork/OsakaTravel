@@ -8,6 +8,7 @@ const TodoLayout = lazy(() => import('./pages/todo/TodoLayout'));
 const TodoListTab = lazy(() => import('./pages/todo/TodoListTab'));
 const FlightTab = lazy(() => import('./pages/todo/FlightTab'));
 const EntryTab = lazy(() => import('./pages/todo/EntryTab'));
+const EntryQrPage = lazy(() => import('./pages/entry/EntryQrPage'));
 const StayTab = lazy(() => import('./pages/todo/StayTab'));
 const BagTab = lazy(() => import('./pages/todo/BagTab'));
 const UsjTab = lazy(() => import('./pages/todo/UsjTab'));
@@ -28,6 +29,7 @@ export const router = createHashRouter([
     path: '/',
     element: <AppLayout />,
     children: [
+      { path: 'entry-qr', element: <EntryQrPage />, handle: { title: '日本入境 QR Code' } },
       { index: true, element: <Navigate to="/itinerary" replace /> },
       { path: 'itinerary', element: <ItineraryPage />, handle: { title: '行程' } },
       {
