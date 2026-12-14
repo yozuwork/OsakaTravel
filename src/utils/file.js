@@ -94,7 +94,13 @@ export async function encodeCloudImages(value, key = '') {
 }
 
 export async function decodeCloudImages(value) {
-  if (value?.__imageBlob) return dataURLBlob(value.__imageBlob);
+  if (value?.__imageBlob) {
+    // 記住這張圖在雲端的原始內容；之後再編碼時直接沿用，不重新壓縮。
+    // 否則每次載入都會壓出不同位元組，被當成「資料有變」而整批重新上傳（一直顯示同步中）
+    const blob = dataURLBlob(value.__imageBlob);
+    blobCache.set(blob, Promise.resolve(value.__imageBlob));
+    return blob;
+  }
   if (Array.isArray(value)) return Promise.all(value.map(decodeCloudImages));
   if (value && typeof value === 'object') {
     return Object.fromEntries(await Promise.all(Object.entries(value).map(async ([key, entry]) => [key, await decodeCloudImages(entry)])));

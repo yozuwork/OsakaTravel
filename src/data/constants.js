@@ -22,23 +22,30 @@ export const NAV_ITEMS = [
 
 /** 「更多」面板裡的分頁（3 欄格線，之後加頁直接往後排） */
 export const MORE_ITEMS = [
-  { to: '/entry-qr', label: '日本入境 QR Code', en: 'JAPAN ENTRY', icon: 'qr' },
+  { to: '/entry-qr', label: '日本入境', en: 'JAPAN ENTRY', icon: 'qr' },
   { to: '/stay', label: '住宿', en: 'STAY', icon: 'bed' },
   { to: '/map', label: '地圖', en: 'MAP', icon: 'map' },
   { to: '/transit', label: '交通', en: 'TRANSIT', icon: 'train' },
   { to: '/booking', label: '機票', en: 'BOOKING', bi: 'airplane' },
-  { to: '/references', label: '參考', en: 'OSAKA GUIDE', bi: 'journal-bookmark' }
+  { to: '/references', label: '參考', en: 'OSAKA GUIDE', bi: 'journal-bookmark' },
+  { to: '/usj', label: '環球影城', en: 'UNIVERSAL STUDIOS', bi: 'stars' }
 ];
 
-/** 待辦與清單的子分頁（對應 /todo/*） */
-export const TODO_TABS = [
-  { id: 'todo', path: '/todo', label: '行前待辦' },
-  { id: 'flight', path: '/todo/flight', label: '班機' },
-  { id: 'entry', path: '/todo/entry', label: '入國登記' },
-  { id: 'stay', path: '/todo/stay', label: '住宿' },
-  { id: 'bag', path: '/todo/bag', label: '行李' },
-  { id: 'usj', path: '/todo/usj', label: '環球影城' }
-];
+/** 底部選單固定顯示幾格（其餘收在「更多」） */
+export const NAV_MAIN_COUNT = 4;
+
+/**
+ * 依使用者設定的順序（路徑陣列）排列所有分頁；沒列到的（新加的頁）依預設順序接在後面
+ * @param {string[]} order
+ * @returns {{ all: object[], main: object[], more: object[] }}
+ */
+export function orderedNav(order = []) {
+  const pages = [...NAV_ITEMS, ...MORE_ITEMS];
+  const rank = (p) => { const i = order.indexOf(p.to); return i < 0 ? order.length + pages.indexOf(p) : i; };
+  const all = [...pages].sort((a, b) => rank(a) - rank(b));
+  return { all, main: all.slice(0, NAV_MAIN_COUNT), more: all.slice(NAV_MAIN_COUNT) };
+}
+
 
 /** 交通的子分頁（對應 /transit/*） */
 export const TRANSIT_TABS = [

@@ -44,7 +44,8 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
       }
       await cache(s);
       status(Object.keys(s.pending).length ? 'saving' : 'synced');
-    } catch {
+    } catch (err) {
+      console.warn(`[cloudSync] ${name} 寫入失敗`, Object.keys(patch), err);
       if (session === s) { status('error'); schedule(s, 5000); }
     } finally {
       s.writing = false;
@@ -97,7 +98,7 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
             // 資料升級與舊版僅存本機的紀錄也要寫回 Firebase。
             if (!s.ready && (!cloud || JSON.stringify(snapshot.val()) !== JSON.stringify(prepared))) {
               for (const key of Object.keys(projected)) {
-                if (!cloud || JSON.stringify(snapshot.val()[key]) !== JSON.stringify(prepared[key])) {
+                if (!cloud || sameCloud(snapshot.val()[key], prepared[key]) === false) {
                   if (!(key in s.pending)) s.pending[key] = projected[key];
                 }
               }
@@ -131,6 +132,9 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
                 onMigrated(path);
               }
             });
+            // 寫入被拒（例如資料庫規則不允許）時 Firebase 會退回資料並再觸發一次讀取；
+            // 這時維持失敗狀態、等原本的 5 秒退避重試，不要立刻重寫造成每秒好幾次的迴圈
+            if (useCloudStatus.getState().documents[name] === 'error' && Object.keys(s.pending).length) return;
             status(Object.keys(s.pending).length ? 'saving' : 'synced');
             schedule(s, 0);
           } catch { if (session === s) status('error'); }
@@ -149,4 +153,11 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
       status('idle');
     }
   };
+}
+
+/** Firebase 不存空陣列／空物件（讀回來是不存在），比對時把它們視為相同，避免每次開 App 都重寫一次 */
+function sameCloud(a, b) {
+  const empty = (v) => v == null || (typeof v === 'object' && !Object.keys(v).length);
+  if (empty(a) && empty(b)) return true;
+  return JSON.stringify(a) === JSON.stringify(b);
 }

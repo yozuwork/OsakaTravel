@@ -1,4 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { NAV_MAIN_COUNT, orderedNav } from '../../data/constants';
 import { modal } from '../../stores/modalStore';
 import { toast } from '../../stores/uiStore';
 import { openDialogue } from '../../stores/dialogueStore';
@@ -59,6 +62,66 @@ function SplashImagePicker({ item, value }) {
   );
 }
 
+/** 選單順序：拖曳排序，前 4 個在底部選單，其餘收在「更多」 */
+function NavOrderEditor({ order }) {
+  // 先在本地排，按「儲存順序」才寫入設定（避免每移一格就同步一次）
+  const [draft, setDraft] = useState(null);
+  const saved = orderedNav(order).all.map((p) => p.to);
+  const { all } = orderedNav(draft || order);
+  const dirty = !!draft && draft.join() !== saved.join();
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 3 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const ids = all.map((p) => p.to);
+  const move = (from, to) => { if (to >= 0 && to < ids.length && from !== to) setDraft(arrayMove(ids, from, to)); };
+  function save() { setSettings({ navOrder: draft }); setDraft(null); toast('已儲存選單順序'); }
+
+  function dragEnd({ active, over }) {
+    if (over) move(ids.indexOf(active.id), ids.indexOf(over.id));
+  }
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd}>
+      <SortableContext items={all.map((p) => p.to)} strategy={verticalListSortingStrategy}>
+        <ol className="nav-order">
+          {all.map((p, i) => (
+            <NavOrderRow key={p.to} page={p} where={i < NAV_MAIN_COUNT ? '底部' : '更多'} divider={i === NAV_MAIN_COUNT}
+              onUp={i > 0 ? () => move(i, i - 1) : null} onDown={i < all.length - 1 ? () => move(i, i + 1) : null} />
+          ))}
+        </ol>
+      </SortableContext>
+      {dirty && (
+        <div className="btn-row nav-order__save">
+          <Button size="sm" onClick={() => setDraft(null)}><Icon bi="arrow-counterclockwise" />還原</Button>
+          <Button size="sm" variant="primary" onClick={save}><Icon name="check" />儲存順序</Button>
+        </div>
+      )}
+    </DndContext>
+  );
+}
+
+function NavOrderRow({ page, where, divider, onUp, onDown }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: page.to });
+  const style = { transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined, transition };
+  return (
+    <li ref={setNodeRef} style={style} className={`nav-order__row${isDragging ? ' is-dragging' : ''}${divider ? ' is-divider' : ''}`}>
+      <button type="button" ref={setActivatorNodeRef} className="nav-order__grip" {...attributes} {...listeners}
+        aria-label={`拖曳排序：${page.label}（${where}）`}>
+        <Icon bi="grip-vertical" />
+      </button>
+      <span className="nav-order__icon"><Icon name={page.icon} bi={page.bi} /></span>
+      <span className="nav-order__label">{page.label}</span>
+      <span className={`nav-order__tag${where === '底部' ? ' is-main' : ''}`}>{where}</span>
+      <span className="nav-order__btns">
+        <button type="button" onClick={onUp || undefined} disabled={!onUp} aria-label={`${page.label} 往上移`}><Icon bi="chevron-up" /></button>
+        <button type="button" onClick={onDown || undefined} disabled={!onDown} aria-label={`${page.label} 往下移`}><Icon bi="chevron-down" /></button>
+      </span>
+    </li>
+  );
+}
+
 /** 開關列：label＋說明＋右側 switch */
 function SwitchRow({ label, desc, checked, onChange }) {
   return (
@@ -107,6 +170,12 @@ function SettingsModal() {
           </div>
           <span className="field__hint">手機直拿時顯示手機版，電腦或手機橫放時顯示電腦版</span>
         </div>
+      </section>
+
+      <section className="setting-group">
+        <h3 className="setting-group__title"><Icon bi="grid-3x3-gap-fill" />選單順序</h3>
+        <span className="field__hint">拖曳調整順序；前 {NAV_MAIN_COUNT} 個顯示在底部選單，其餘收在「更多」</span>
+        <NavOrderEditor order={s.navOrder} />
       </section>
 
       <section className="setting-group">

@@ -6,12 +6,8 @@ import AppLayout from './components/layout/AppLayout';
 const ItineraryPage = lazy(() => import('./pages/itinerary/ItineraryPage'));
 const TodoLayout = lazy(() => import('./pages/todo/TodoLayout'));
 const TodoListTab = lazy(() => import('./pages/todo/TodoListTab'));
-const FlightTab = lazy(() => import('./pages/todo/FlightTab'));
-const EntryTab = lazy(() => import('./pages/todo/EntryTab'));
 const EntryQrPage = lazy(() => import('./pages/entry/EntryQrPage'));
-const StayTab = lazy(() => import('./pages/todo/StayTab'));
-const BagTab = lazy(() => import('./pages/todo/BagTab'));
-const UsjTab = lazy(() => import('./pages/todo/UsjTab'));
+const UsjPage = lazy(() => import('./pages/usj/UsjPage'));
 const CheckinPage = lazy(() => import('./pages/checkin/CheckinPage'));
 const MapPage = lazy(() => import('./pages/map/MapPage'));
 const IdeasPage = lazy(() => import('./pages/ideas/IdeasPage'));
@@ -29,22 +25,24 @@ export const router = createHashRouter([
     path: '/',
     element: <AppLayout />,
     children: [
-      { path: 'entry-qr', element: <EntryQrPage />, handle: { title: '日本入境 QR Code' } },
+      { path: 'entry-qr', element: <EntryQrPage />, handle: { title: '日本入境' } },
       { index: true, element: <Navigate to="/itinerary" replace /> },
       { path: 'itinerary', element: <ItineraryPage />, handle: { title: '行程' } },
       {
         path: 'todo',
         element: <TodoLayout />,
-        handle: { title: '待辦與清單' },
+        handle: { title: '待辦與行李' },
         children: [
           { index: true, element: <TodoListTab /> },
-          { path: 'flight', element: <FlightTab /> },
-          { path: 'entry', element: <EntryTab /> },
-          { path: 'stay', element: <StayTab /> },
-          { path: 'bag', element: <BagTab /> },
-          { path: 'usj', element: <UsjTab /> }
+          // 舊網址：已搬家或合併的子分頁
+          { path: 'usj', element: <Navigate to="/usj" replace /> },
+          { path: 'flight', element: <Navigate to="/booking" replace /> },
+          { path: 'stay', element: <Navigate to="/stay" replace /> },
+          { path: 'entry', element: <Navigate to="/entry-qr" replace /> },
+          { path: '*', element: <Navigate to="/todo" replace /> }
         ]
       },
+      { path: 'usj', element: <UsjPage />, handle: { title: '環球影城' } },
       { path: 'checkin', element: <CheckinPage />, handle: { title: '打卡' } },
       { path: 'map', element: <MapPage />, handle: { title: '地圖' } },
       { path: 'ideas', element: <IdeasPage />, handle: { title: '收集箱' } },

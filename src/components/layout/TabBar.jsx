@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useTripStore } from '../../stores/tripStore';
 import { useUiStore, setMoreOpen } from '../../stores/uiStore';
-import { NAV_ITEMS, MORE_ITEMS } from '../../data/constants';
+import { orderedNav } from '../../data/constants';
+import { useSettingsStore } from '../../stores/settingsStore';
 import Icon from '../common/Icon';
 import { cx } from '../../utils/helpers';
 import { usePageTransition } from '../transition/PageTransition';
@@ -21,6 +22,8 @@ export default function TabBar() {
   const moreBtn = useRef(null);
   const panel = useRef(null);
 
+  const navOrder = useSettingsStore((s) => s.navOrder);
+  const { main: NAV_ITEMS, more: MORE_ITEMS } = orderedNav(navOrder);
   const moreCurrent = MORE_ITEMS.find((n) => isAt(pathname, n.to)); // 目前頁面在「更多」裡
   const placeholders = (MORE_COLS - (MORE_ITEMS.length % MORE_COLS)) % MORE_COLS; // 補滿最後一排
 
@@ -35,6 +38,9 @@ export default function TabBar() {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      // 捲到（接近）最底部時一律顯示，否則沒辦法再往下捲就叫不回來
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 80;
+      if (atBottom) { body.classList.remove('is-reading'); lastY = y; return; }
       if (Math.abs(y - lastY) < 6) return;
       body.classList.toggle('is-reading', mobile.matches && y > lastY && y > 160);
       lastY = y;

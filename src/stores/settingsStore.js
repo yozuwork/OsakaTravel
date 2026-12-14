@@ -15,14 +15,16 @@ export const DEFAULT_SETTINGS = {
   splashFirstOnly: false,  // true：只有第一次打開停 splashMs，之後用預設 1.2 秒
   dialogueAutoplay: true,  // 開啟畫面消失後自動播放角色對話
   splashMobile: '',        // 自訂開啟畫面（直式，data URL）；空字串＝內建圖片
-  splashDesktop: ''        // 自訂開啟畫面（橫式）；index.html 在 JS 載入前就讀這兩個
+  splashDesktop: '',       // 自訂開啟畫面（橫式）；index.html 在 JS 載入前就讀這兩個
+  navOrder: []             // 選單順序（分頁路徑）；前 4 個在底部，其餘在「更多」；空陣列＝預設
 };
 
 /** 只留認得的欄位，缺的補預設值 */
 function pick(saved) {
   const next = { ...DEFAULT_SETTINGS };
   for (const k of Object.keys(DEFAULT_SETTINGS)) {
-    if (typeof saved?.[k] === typeof DEFAULT_SETTINGS[k]) next[k] = saved[k];
+    const d = DEFAULT_SETTINGS[k];
+    if (Array.isArray(d) ? Array.isArray(saved?.[k]) : typeof saved?.[k] === typeof d) next[k] = saved[k];
   }
   return next;
 }

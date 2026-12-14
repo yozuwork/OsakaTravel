@@ -6,7 +6,11 @@ import CheckRow from '../../components/common/CheckRow';
 import Icon from '../../components/common/Icon';
 import Fab, { addActions } from '../../components/common/Fab';
 import { addTodos } from './todoActions';
-import { openVoiceTodo } from './voiceTodo';
+import { openVoiceBag, openVoiceTodo } from './voiceTodo';
+import ChecklistGroups, { addGroup } from './ChecklistGroups';
+
+const BAG_TITLE = '管理行李清單';
+const newBagGroup = () => addGroup('bag', BAG_TITLE);
 
 export default function TodoListTab() {
   const todos = useTripStore((s) => s.todos);
@@ -58,7 +62,17 @@ export default function TodoListTab() {
         </>
       )}
       {!showDone && done.length > 0 && <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>已隱藏 {done.length} 項已完成待辦</p>}
-      <Fab label="新增待辦" actions={addActions({ voiceDesc: '用說的快速新增待辦', textDesc: '手動輸入待辦內容', onText: openAdd, onVoice: () => openVoiceTodo(openAdd) })} />
+
+      <h2 className="section-title todo-bag-title"><Icon name="suitcase" />行李清單</h2>
+      <div className="todo-bag">
+        <ChecklistGroups listKey="bag" progressLabel="打包進度" unit="已打包" modalTitle={BAG_TITLE} />
+      </div>
+
+      <Fab label="新增待辦或行李" actions={[
+        ...addActions({ voiceDesc: '用說的快速新增待辦', textDesc: '手動輸入待辦內容', onText: openAdd, onVoice: () => openVoiceTodo(openAdd) }),
+        { bi: 'suitcase2', title: '行李：語音加入', desc: '用說的快速加入行李', onClick: () => openVoiceBag(newBagGroup) },
+        { bi: 'folder-plus', title: '行李：新增分類', desc: '手動新增行李分類', onClick: newBagGroup }
+      ]} />
     </>
   );
 }

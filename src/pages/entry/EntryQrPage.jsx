@@ -95,7 +95,7 @@ export default function EntryQrPage() {
 
   return <>
     <header className="page-head">
-      <h1 className="page-title">日本入境 QR Code</h1>
+      <h1 className="page-title">日本入境</h1>
       <div className="page-sub">Visit Japan Web · 入境審查及海關申報</div>
     </header>
     <main className="content entry-qr">
