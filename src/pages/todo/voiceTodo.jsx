@@ -9,14 +9,14 @@ import { tripYear } from '../../utils/date';
 import { addBagItems, addStay, addTodos } from './todoActions';
 
 /* ---------- 待辦 ---------- */
-export function openVoiceTodo(onText) {
+export function openVoiceTodo(onText, tag) {
   openVoice({
     title: '語音新增待辦',
     placeholder: '例如：「記得換日幣、買藥妝還有預約美容院」',
     onText,
     render: (transcript, { retry, close }) => (
       <VoiceListConfirm transcript={transcript} kind="todo" onRetry={retry}
-        onConfirm={(texts) => { addTodos(texts); toast(`已新增 ${texts.length} 項待辦`); close(); }} />
+        onConfirm={(texts) => { addTodos(texts, tag); toast(`已新增 ${texts.length} 項待辦`); close(); }} />
     )
   });
 }

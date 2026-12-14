@@ -279,7 +279,11 @@ svg.i { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; fill: n
   flex: 1; min-width: 0; width: 100%; padding: 6px 4px; margin: -6px -4px;
   border: 1.5px solid transparent; border-radius: 7px; background: transparent;
   font-size: 15px; font-weight: 500;
+  /* textarea：平常一行，展開時由 JS 設高度；文字自動換行 */
+  font-family: inherit; color: inherit; line-height: 1.5; resize: none; overflow: hidden;
+  height: calc(1.5em + 12px + 3px);
 }
+.check-row__edit--line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
 .check-row__edit:hover { border-color: var(--red-line); background: var(--red-bg); }
 .check-row__edit:focus { outline: none; border-color: var(--red); background: var(--white); box-shadow: 2px 2px 0 var(--red); }
 .check-row.is-done { border-style: dashed; border-width: 1.5px; border-color: var(--red-line); }
@@ -1975,7 +1979,23 @@ body.is-reading .fab:not(.is-open) { bottom: calc(var(--safe-b) + 16px); transfo
 .nav-order__row button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .nav-order__save { position: sticky; bottom: 0; justify-content: flex-end; padding: 10px 0 2px; background: linear-gradient(transparent, var(--white) 30%); }
 
-/* ---------- 待辦頁：合併的行李清單 ---------- */
-.todo-bag-title { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding-top: 22px; border-top: 1px dashed #1e2a4530; }
-.todo-bag-title svg.i { width: 22px; height: 22px; color: var(--red); }
-.todo-bag { display: grid; gap: 14px; }
+/* ---------- 待辦頁：標籤篩選 ---------- */
+.todo-tags { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin-bottom: 14px; scrollbar-width: none; }
+.todo-tags::-webkit-scrollbar { display: none; }
+.todo-tags--pick { flex-wrap: wrap; overflow: visible; margin-bottom: 8px; }
+.todo-tag { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1.5px solid #1e2a4530; border-radius: 999px; background: var(--white); color: var(--navy); font-size: 13px; font-weight: 700; cursor: pointer; }
+.todo-tag.is-active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.todo-tag__n { font-size: 11px; opacity: .6; }
+.check-row__tag { flex: none; border: 0; background: var(--red-soft); color: var(--red-dark); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.todo-tag--manage { border-style: dashed; color: var(--muted); }
+.todo-tag--manage svg.i { width: 14px; height: 14px; }
+.tag-manage { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tag-manage__row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 6px 4px 14px; border: 1.5px solid #1e2a4525; border-radius: 12px; background: var(--white); }
+.tag-manage__hash { color: var(--red); font-weight: 800; }
+.tag-manage__name { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--navy); padding: 8px 0; }
+input.tag-manage__name:focus { outline: none; border-bottom: 2px solid var(--red); }
+.tag-manage__del { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.tag-manage__del:hover { background: var(--red-soft); color: var(--red); }
+.tag-manage__del svg.i { width: 18px; height: 18px; }
+.tag-manage__add { display: flex; gap: 8px; }
+.tag-manage__add .field__input { flex: 1; min-width: 0; }

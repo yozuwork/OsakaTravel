@@ -154,7 +154,21 @@ function normalizeDialogue(saved, base) {
   return { characters: [...builtins, ...custom], script: saved.script || [] };
 }
 
+/** 行李清單併入待辦：每個行李分類名稱變成待辦的標籤（只在還有行李資料時執行一次） */
+function mergeBagIntoTodos(state) {
+  if (!state.bag?.length) return state;
+  const todos = [...state.todos];
+  for (const g of state.bag) {
+    for (const it of g.items || []) todos.push({ id: it.id || uid(), text: it.text, done: !!it.done, tag: g.name || '行李' });
+  }
+  return { ...state, todos, bag: [] };
+}
+
 function normalize(saved) {
+  return mergeBagIntoTodos(normalizeRaw(saved));
+}
+
+function normalizeRaw(saved) {
   const base = defaultState();
   if (!saved) return base;
   saved = upgradeSample(saved, base);
@@ -165,7 +179,7 @@ function normalize(saved) {
     entry: { ...base.entry, ...saved.entry },
     usj: { ...base.usj, ...saved.usj },
     dialogue: normalizeDialogue(saved.dialogue, base.dialogue),
-    ...Object.fromEntries(['items', 'todos', 'flights', 'stays', 'bag', 'ideas', 'favDeals', 'spots', 'usjList'].map((key) => [key, saved[key] || []]))
+    ...Object.fromEntries(['items', 'todos', 'todoTags', 'flights', 'stays', 'bag', 'ideas', 'favDeals', 'spots', 'usjList'].map((key) => [key, saved[key] || []]))
   };
 }
 

@@ -31,6 +31,9 @@ export default function EntryQrPage() {
       toast('請選擇 5 MB 以下的原圖');
       return;
     }
+    // 已經有 QR Code 時先確認，避免不小心貼上別的圖片蓋掉（舊圖無法復原）
+    if (useTripStore.getState().entry.travelerQrs?.[person.id]?.qr
+      && !(await modal.confirm({ title: '取代 QR Code？', message: `${person.name} 已經有 QR Code，取代後舊的圖片無法復原。`, confirmText: '取代' }))) return;
     saving.current = true;
     try {
       const data = await loading.run(blobDataURL(file), '正在儲存 QR Code…');

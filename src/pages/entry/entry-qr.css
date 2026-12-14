@@ -13,7 +13,10 @@
 .entry-qr__empty p { margin: 0; }
 .entry-qr .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 599px) {
-  .entry-qr__travelers { grid-template-columns: 1fr; }
-  .entry-qr__person { padding: 14px 16px; gap: 5px; }
+  /* 手機也維持三個並排：縮小字級與內距，名字太長就換行 */
+  .entry-qr__travelers { gap: 8px; }
+  .entry-qr__person { padding: 10px 10px; gap: 4px; min-width: 0; }
+  .entry-qr__person strong { font-size: 13px; line-height: 1.3; }
+  .entry-qr__person .small { font-size: 11px; line-height: 1.3; }
   .entry-qr__number { display: none; }
 }
