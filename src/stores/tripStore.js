@@ -171,7 +171,7 @@ function normalize(saved) {
 function normalizeRaw(saved) {
   const base = defaultState();
   if (!saved) return base;
-  saved = upgradeSample(saved, base);
+  saved = upgradeSample(stripTripMetadata(saved), base);
   return {
     ...base, ...saved,
     trip: { ...base.trip, ...saved.trip },
@@ -214,8 +214,12 @@ export function resetTrip() {
 // `ui` is navigation/display state (selected day, list filter, etc.), not trip
 // data. Keeping it local prevents merely changing views from triggering a
 // Firebase write and the accompanying sync indicator.
-function selectTripData({ ui: _ui, ...tripData }) {
+export function stripTripMetadata({ sharedSettings, shareLink, ...tripData }) {
   return tripData;
+}
+
+function selectTripData({ ui: _ui, ...tripData }) {
+  return stripTripMetadata(tripData);
 }
 
 const tripSync = createCloudSync({

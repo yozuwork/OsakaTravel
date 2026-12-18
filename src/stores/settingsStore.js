@@ -1,9 +1,10 @@
 import { create } from 'zustand';
-import { databasePath } from '../services/firebase';
+import { get, ref } from 'firebase/database';
+import { database, databasePath } from '../services/firebase';
 import { createCloudSync } from '../services/cloudSync';
 
 /* =========================================================
-   使用者設定：存到 Firebase（每個帳號一份），localStorage 當快取
+   使用者設定：存到 Firebase（所有授權帳號共用），localStorage 當快取
    開啟畫面在登入、雲端資料載入前就要用到，所以先讀本機快取；
    登入後以雲端為準並寫回快取，下次打開就會套用
    ========================================================= */
@@ -42,14 +43,18 @@ export const useSettingsStore = create(() => load());
 /** 讀目前設定（非 React 程式用） */
 export const getSettings = () => useSettingsStore.getState();
 
-// Only small startup preferences are cached in localStorage. Images live in Firebase.
+// index.html reads custom splash images before the app loads.
 function saveLocal() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(getSettings()));
+    return;
+  } catch { /* Large splash images may exceed the storage quota. */ }
   const { splashMobile, splashDesktop, ...preferences } = getSettings();
   try { localStorage.setItem(KEY, JSON.stringify(preferences)); } catch { /* optional cache */ }
 }
 export const useSettingsSyncStore = create(() => ({ ready: false }));
 const settingsSync = createCloudSync({
-  name: 'settings', store: useSettingsStore, normalize: pick,
+  name: 'settings', seedOnStart: false, store: useSettingsStore, normalize: pick,
   apply: (state) => { useSettingsStore.setState(state, true); saveLocal(); },
   onReady: (ready) => useSettingsSyncStore.setState({ ready })
 });
@@ -57,7 +62,25 @@ export function setSettings(patch) {
   useSettingsStore.setState(patch);
   saveLocal();
 }
-export const startSettingsSync = (uid) => settingsSync.start(databasePath + 'Settings/' + uid);
+export function startSettingsSync(uid) {
+  // Capture the fallback before IndexedDB hydration can refresh localStorage.
+  const local = load();
+  async function loadMissing() {
+    const legacy = (await get(ref(database, databasePath + 'Settings/' + uid))).val();
+    const candidate = legacy && Object.keys(legacy).length ? legacy : null;
+    if (candidate) {
+      // Older rules could reject navOrder while other preferences survived.
+      const hasOrder = Array.isArray(candidate.navOrder) && candidate.navOrder.length > 0;
+      return !hasOrder && local.navOrder.length
+        ? { ...candidate, navOrder: local.navOrder }
+        : candidate;
+    }
+    const changed = Object.entries(local).some(([key, value]) =>
+      Array.isArray(value) ? value.length > 0 : value !== DEFAULT_SETTINGS[key]);
+    return changed ? local : null;
+  }
+  return settingsSync.start(databasePath + '/sharedSettings', { sessionKey: uid, loadMissing });
+}
 export function stopSettingsSync() {
   const wasReady = useSettingsSyncStore.getState().ready;
   settingsSync.stop();

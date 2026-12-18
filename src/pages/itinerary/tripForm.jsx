@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { useTripStore, updateTrip, replaceTrip, resetTrip } from '../../stores/tripStore';
+import { useTripStore, updateTrip, replaceTrip, resetTrip, stripTripMetadata } from '../../stores/tripStore';
 import { toast, loading } from '../../stores/uiStore';
 import { modal } from '../../stores/modalStore';
 import { openForm } from '../../components/form/openForm';
@@ -36,7 +36,7 @@ function DataManagement() {
   const fileId = useId();
 
   function exportData() {
-    downloadJSON(useTripStore.getState(), `travel-backup_${toISO(new Date())}.json`);
+    downloadJSON(stripTripMetadata(useTripStore.getState()), `travel-backup_${toISO(new Date())}.json`);
     toast('已匯出備份');
   }
 

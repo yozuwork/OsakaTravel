@@ -38,7 +38,7 @@ function harness(initial = {}, saved, options = {}) {
   const store = create(() => initial);
   const sync = context.api.createCloudSync({ name: 'test', store, apply: (value) => store.setState(value, true), ...options });
   const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
-  return { store, sync, listeners, writes, caches, timers, status: context.api.useCloudStatus,
+  return { context, store, sync, listeners, writes, caches, timers, status: context.api.useCloudStatus,
     setWrite: (fn) => { nextWrite = fn; }, settle,
     async snapshot(data, index = listeners.length - 1) {
       await listeners[index].callback({ exists: () => data !== null, val: () => data });
@@ -74,6 +74,16 @@ test('unsent changes are restored after reopening while unrelated cloud data win
   await h.timer();
   assert.equal(h.writes[0].data.images[0], 'photo');
   assert.equal(Object.keys(h.caches.get('test/user').pending).length, 0);
+});
+
+test('pending replay keeps owned null deletions and skips excluded keys', async () => {
+  const h = harness({}, { pending: { cards: null, ui: null } }, {
+    select: ({ cards, stamps }) => ({ cards, stamps })
+  });
+  await h.sync.start('test/user');
+  await h.snapshot({ cards: { a: 1 }, stamps: {} });
+  await h.timer();
+  assert.deepEqual(structuredClone(h.writes[0].data), { cards: null });
 });
 
 test('a rejected write remains pending and is retried instead of reporting success', async () => {
@@ -174,4 +184,106 @@ test('legacy migration preserves cloud edits, recovers missing photos, and runs 
   await h.timer();
   await h.snapshot({ items: [{ id: 'a', title: 'Cloud title', images: ['saved-photo'] }] });
   assert.equal(h.store.getState().items.length, 1);
+});
+
+function loadStore(h, name, globals, exports) {
+  Object.assign(h.context, { databasePath: 'osakaTravel', ...globals });
+  const source = readFileSync(new URL('../src/stores/' + name + 'Store.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
+  return vm.runInContext('(() => {\n' + source + '\nreturn { ' + exports + ' }; })()', h.context);
+}
+
+const sharedPath = 'osakaTravel/sharedSettings';
+async function settingsHarness({ local = {}, legacy = null, winner = null } = {}) {
+  const h = harness();
+  h.caches.set('osakaTravelSettings/user', { pending: { splashMs: 9999 } });
+  const reads = [], transactions = [];
+  const api = loadStore(h, 'settings', {
+    localStorage: {
+      getItem: () => JSON.stringify(local),
+      setItem(key, value) { assert.equal(key, 'osaka-settings'); local = JSON.parse(value); }
+    },
+    get: async (path) => { reads.push(path); return { val: () => legacy }; },
+    runTransaction: async (path, change) => {
+      assert.equal(path, sharedPath);
+      const value = change(winner);
+      transactions.push(value);
+      return { snapshot: { exists: () => true, val: () => value ?? winner } };
+    }
+  }, 'startSettingsSync, getSettings, setSettings');
+  await api.startSettingsSync('user');
+  assert.equal(h.listeners[0].path, sharedPath);
+  return { ...h, ...api, reads, transactions, local: () => local };
+}
+
+test('empty shared settings stay unseeded until a real edit or another account migrates', async () => {
+  const h = await settingsHarness({ local: { navOrder: [], splashMs: 1200 } });
+  await h.snapshot(null);
+  await h.timer();
+  assert.deepEqual(h.reads, ['osakaTravelSettings/user']);
+  assert.equal(h.transactions.length, 0);
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.getSettings().splashMs, 1200);
+  await h.snapshot({ navOrder: ['/day'], splashMobile: 'data:image/example' });
+  assert.deepEqual(h.local().navOrder, ['/day']);
+  assert.equal(h.local().splashMobile, 'data:image/example');
+  h.setSettings({ dialogueAutoplay: false });
+  await h.timer();
+  assert.equal(h.writes[0].path, sharedPath);
+  assert.deepEqual(Object.keys(h.writes[0].data), ['dialogueAutoplay']);
+});
+
+test('migration fills only missing or invalid legacy navOrder from local settings', async () => {
+  const local = { navOrder: ['/local'], splashMs: 5000, dialogueAutoplay: false };
+  for (const order of [{}, { navOrder: [] }, { navOrder: 'invalid' }]) {
+    const h = await settingsHarness({ legacy: { splashMs: 2400, ...order }, local });
+    await h.snapshot(null);
+    assert.deepEqual(structuredClone(h.transactions), [{ splashMs: 2400, navOrder: local.navOrder }]);
+    assert.deepEqual(h.local().navOrder, local.navOrder);
+  }
+});
+
+test('legacy settings take precedence over local preferences and cannot replace a concurrent winner', async () => {
+  const legacy = { navOrder: ['/legacy'] };
+  const h = await settingsHarness({ legacy, local: { splashMs: 5000, navOrder: ['/local'] } });
+  await h.snapshot(null);
+  assert.deepEqual(h.transactions, [legacy]);
+  assert.deepEqual(h.local().navOrder, legacy.navOrder);
+  const race = await settingsHarness({ legacy, winner: { splashMs: 2400 } });
+  await race.snapshot(null);
+  await race.timer();
+  assert.deepEqual(race.transactions, [undefined]);
+  assert.equal(race.local().splashMs, 2400);
+  assert.equal(race.writes.length, 0);
+});
+
+test('only missing settings read legacy and non-default local preferences can migrate', async () => {
+  const h = await settingsHarness({ local: { dialogueAutoplay: false } });
+  await h.snapshot(null);
+  assert.equal(h.transactions[0].dialogueAutoplay, false);
+  const existing = await settingsHarness();
+  await existing.snapshot({ splashMs: 3000 });
+  assert.equal(existing.reads.length, 0);
+  assert.equal(existing.local().splashMs, 3000);
+});
+
+test('trip load, backup import, reset and pending replay exclude shared metadata', async () => {
+  const h = harness();
+  const metadata = { shareLink: 'public', sharedSettings: { splashMs: 3000 } };
+  h.caches.set('osakaTravel', { pending: { shareLink: null, sharedSettings: null } });
+  const api = loadStore(h, 'trip', {
+    defaultState: () => ({ seed: 10, trip: {}, items: [], ui: {}, dialogue: {} }),
+    DEFAULT_CHARACTERS: [], HOTEL: {}, localStorage: { getItem: () => null }, STORAGE_KEY: 'trip'
+  }, 'startTripSync, useTripStore, replaceTrip, resetTrip, selectTripData');
+  await api.startTripSync();
+  const data = { seed: 10, trip: { name: 'Osaka' }, items: [], ...metadata };
+  await h.snapshot(data);
+  assert.deepEqual(Object.keys(api.selectTripData(metadata)), []);
+  for (const action of [() => {}, () => api.replaceTrip(data), api.resetTrip]) {
+    action();
+    for (const key of Object.keys(metadata)) assert.equal(key in api.useTripStore.getState(), false);
+    await h.timer();
+  }
+  assert.ok(h.writes.length);
+  for (const { data } of h.writes) for (const key of Object.keys(metadata)) assert.equal(key in data, false);
 });

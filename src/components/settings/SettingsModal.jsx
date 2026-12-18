@@ -185,7 +185,7 @@ function SettingsModal() {
         <Button size="sm" onClick={() => { close(); openDialogue(); }}><Icon bi="play-fill" />現在播放一次</Button>
       </section>
 
-      <p className="small muted" style={{ margin: 0 }}>設定會跟著帳號存到雲端，換裝置登入也會套用。</p>
+      <p className="small muted" style={{ margin: 0 }}>所有已授權的帳號共用這些設定，變更會即時同步到所有裝置。</p>
       <div className="btn-row">
         <Button onClick={reset}><Icon bi="arrow-counterclockwise" />恢復預設</Button>
         <Button variant="primary" onClick={close}><Icon name="check" />完成</Button>

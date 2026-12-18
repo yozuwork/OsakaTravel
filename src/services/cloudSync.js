@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { onValue, ref, update } from 'firebase/database';
+import { onValue, ref, runTransaction, update } from 'firebase/database';
 import { database } from './firebase';
 import { readCloudCache, writeCloudCache } from './cloudCache';
 import { encodeCloudImages, decodeCloudImages } from '../utils/file';
@@ -7,7 +7,7 @@ import { encodeCloudImages, decodeCloudImages } from '../utils/file';
 export const useCloudStatus = create(() => ({ documents: {}, readyDocuments: {} }));
 
 /** 雲端文件同步：先讀雲端、局部更新、保留未確認的操作、重試失敗的寫入。 */
-export function createCloudSync({ name, store, select = (s) => s, normalize = (s) => s, apply, migrate, onMigrated = () => {}, onReady = () => {} }) {
+export function createCloudSync({ name, store, select = (s) => s, normalize = (s) => s, apply, migrate, seedOnStart = true, onMigrated = () => {}, onReady = () => {} }) {
   let session;
   function status(value) {
     useCloudStatus.setState((s) => ({ documents: { ...s.documents, [name]: value } }));
@@ -65,15 +65,18 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
     schedule(s);
   });
   return {
-    async start(path) {
-      if (session?.path === path) return;
+    async start(path, { loadMissing, sessionKey = path } = {}) {
+      if (session?.path === path && session.sessionKey === sessionKey) return;
       this.stop();
-      const s = { path, pending: {}, applying: false, ready: false, writing: false, snapshot: 0 };
+      const s = { path, sessionKey, pending: {}, applying: false, ready: false, writing: false, snapshot: 0 };
       session = s;
       status('loading');
       const saved = await readCloudCache(path);
       if (session !== s) return;
-      s.pending = { ...(saved?.pending || {}), ...s.pending };
+      // Old caches may contain deletions for keys this store no longer owns.
+      const pending = saved?.pending || {};
+      const owned = select(pending);
+      s.pending = { ...Object.fromEntries(Object.entries(pending).filter(([key]) => Object.hasOwn(owned, key))), ...s.pending };
       if (saved?.data) applyState(s, normalize({ ...saved.data, ...s.pending }));
       const legacy = migrate ? await migrate(path) : null;
       let legacyProcessed = false;
@@ -84,6 +87,16 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
         s.stop = onValue(ref(database, path), async (snapshot) => {
           const version = ++s.snapshot;
           try {
+            if (!s.ready && !snapshot.exists() && loadMissing) {
+              const candidate = await loadMissing();
+              if (session !== s || version !== s.snapshot) return;
+              if (candidate) {
+                const result = await runTransaction(ref(database, path),
+                  (current) => current === null ? candidate : undefined, { applyLocally: false });
+                if (session !== s || version !== s.snapshot) return;
+                snapshot = result.snapshot;
+              }
+            }
             const cloud = snapshot.exists() ? await decodeCloudImages(snapshot.val()) : null;
             if (session !== s || version !== s.snapshot) return;
             const raw = cloud || saved?.data || select(store.getState());
@@ -92,11 +105,11 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
             // projection that this sync instance owns, otherwise a local view
             // change is mistaken for a cloud-data change.
             const projected = select(normalized);
-            const prepared = !s.ready ? await encodeCloudImages(projected) : null;
+            const prepared = !s.ready && seedOnStart ? await encodeCloudImages(projected) : null;
             if (session !== s || version !== s.snapshot) return;
             const existingPending = new Set(Object.keys(s.pending));
             // 資料升級與舊版僅存本機的紀錄也要寫回 Firebase。
-            if (!s.ready && (!cloud || JSON.stringify(snapshot.val()) !== JSON.stringify(prepared))) {
+            if (!s.ready && seedOnStart && (!cloud || JSON.stringify(snapshot.val()) !== JSON.stringify(prepared))) {
               for (const key of Object.keys(projected)) {
                 if (!cloud || sameCloud(snapshot.val()[key], prepared[key]) === false) {
                   if (!(key in s.pending)) s.pending[key] = projected[key];
@@ -137,7 +150,15 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
             if (useCloudStatus.getState().documents[name] === 'error' && Object.keys(s.pending).length) return;
             status(Object.keys(s.pending).length ? 'saving' : 'synced');
             schedule(s, 0);
-          } catch { if (session === s) status('error'); }
+          } catch {
+            if (session !== s || version !== s.snapshot) return;
+            status('error');
+            // A failed legacy read must not leave settings permanently unready.
+            if (!s.ready && loadMissing) {
+              s.stop?.();
+              s.retry = setTimeout(listen, 5000);
+            }
+          }
         }, () => {
           if (session !== s) return;
           status('error');
