@@ -48,7 +48,9 @@ export function openItemEdit(id) {
   modal.open({ title: '編輯行程', variant: 'fullscreen', content: <ItemEditor id={id} clipboard={readClipboard()} /> });
 }
 
-/** 行程詳情：打開就看重點 */
+import { stopGuide } from '../../data/stopGuide';
+
+/** 行程詳情 */
 function ItemDetail({ id }) {
   const { close } = useModalContext();
   const trip = useTripStore((s) => s.trip);
@@ -62,6 +64,8 @@ function ItemDetail({ id }) {
   const list = dayItems(items, it.day);
   const idx = list.findIndex((x) => x.id === id);
   const next = list[idx + 1];
+  const previous = list[idx - 1];
+  const guide = stopGuide(it, previous);
   const navUrl = q ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) : '';
   const facts = [
     { icon: 'calendar', label: '時間', value: it.time || '自由安排' },
@@ -71,12 +75,6 @@ function ItemDetail({ id }) {
 
   return (
     <div className="item-view">
-      <header className="item-intro">
-        <span className="item-eyebrow">JOURNEY / DETAIL</span>
-        <h3>打開就看重點</h3>
-        <p>旅途中最需要的資訊，直接放在最前面。</p>
-      </header>
-
       <article className="iv-hero">
         {images[0]
           ? <img className="iv-hero__img" src={images[0]} alt="" />
@@ -96,7 +94,20 @@ function ItemDetail({ id }) {
       </article>
 
       <div className="iv-cards">
-        <InfoCard icon="pin" title="這站重點" text={it.note || '還沒有備註，點「編輯」補上換票、轉乘或訂位資訊。'} muted={!it.note} />
+        {guide.feature && <InfoCard icon="pin" title="這站特色" text={guide.feature} />}
+        <div className="iv-card">
+          <span className="iv-card__icon"><Icon name="map" /></span>
+          <div className="iv-card__body">
+            <strong>交通方式</strong>
+            <small className="muted">{previous ? '從 ' + previous.title + ' 出發' : '今日第一站'}</small>
+            {guide.route && <p>{guide.route}</p>}
+            <div className="iv-directions">
+              <a href={guide.url + '&travelmode=walking'} target="_blank" rel="noopener noreferrer">查步行路線</a>
+              <a href={guide.url + '&travelmode=transit'} target="_blank" rel="noopener noreferrer">查大眾運輸</a>
+            </div>
+          </div>
+        </div>
+        {it.note && <InfoCard icon="calendar" title="備註" text={it.note} />}
         <InfoCard icon="nav" title="下一步" text={next ? `${next.time ? next.time + ' ' : ''}${next.title}` : '這是今天最後一站，好好休息！'} />
         {links.length > 0 && (
           <div className="iv-card">
@@ -310,6 +321,14 @@ function ItemEditor({ id, preset, copy = false, clipboard }) {
                 <Icon bi="copy" />
               </button>
             </span>
+          </label>
+          <label className="field field--full">
+            <span className="field__label">這站特色</span>
+            <textarea className="field__input" name="feature" value={draft.feature || ''} onChange={change} placeholder="景點亮點、必看展品或招牌餐點" />
+          </label>
+          <label className="field field--full">
+            <span className="field__label">交通方式</span>
+            <textarea className="field__input" name="accessNote" value={draft.accessNote || ''} onChange={change} placeholder="從上一站怎麼來？例如搭 JR 到大阪站，再步行前往" />
           </label>
           <label className="field field--full">
             <span className="field__label">備註</span>
