@@ -28,7 +28,8 @@ export const MORE_ITEMS = [
   { to: '/transit', label: '交通', en: 'TRANSIT', icon: 'train' },
   { to: '/booking', label: '機票', en: 'BOOKING', bi: 'airplane' },
   { to: '/references', label: '參考', en: 'OSAKA GUIDE', bi: 'journal-bookmark' },
-  { to: '/usj', label: '環球影城', en: 'UNIVERSAL STUDIOS', bi: 'stars' }
+  { to: '/usj', label: '環球影城', en: 'UNIVERSAL STUDIOS', bi: 'stars' },
+  { to: '/kix', label: '關西機場', en: 'KANSAI AIRPORT', bi: 'airplane-engines' }
 ];
 
 /** 底部選單固定顯示幾格（其餘收在「更多」） */

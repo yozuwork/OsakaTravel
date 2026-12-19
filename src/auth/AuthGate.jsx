@@ -20,7 +20,10 @@ export default function AuthGate({ children }) {
       if (splashMobile) picture.querySelector('img').src = splashMobile;
       if (splashDesktop) picture.querySelector('source').srcset = splashDesktop;
     }
-    if (!checking && (!user || settingsReady || settingsStatus === 'error')) hideSplash();
+    if (checking) return;
+    if (!user || settingsReady || settingsStatus === 'error') return hideSplash();
+    const timer = setTimeout(hideSplash, 1800);
+    return () => clearTimeout(timer);
   }, [checking, user, settingsReady, settingsStatus, splashMobile, splashDesktop]);
 
   if (checking) {

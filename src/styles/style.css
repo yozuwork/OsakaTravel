@@ -1218,6 +1218,10 @@ select.field__input {
 .manga__slashline line { stroke: var(--manga-ink); stroke-width: 6; stroke-linecap: square; }
 
 /* ---------- 環球影城（UsjTab.jsx） ---------- */
+.usj-pages > div { display: grid; grid-template-columns: minmax(0,1fr) repeat(3, minmax(44px, 19%)); gap: 6px; padding-block: 6px; align-items: center; font-size: 13px; }
+.usj-pages > div + div { border-top: 1px solid var(--navy-line); }
+.usj-pages .btn { min-width: 0; height: 44px; padding: 0; font-size: 13px; border-radius: 10px; touch-action: manipulation; }
+.usj-pages .btn:active:not(:disabled) { color: white; background: var(--navy); }
 .usj-hero { display: flex; flex-direction: column; gap: 14px; }
 .usj-hero__en { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--red); margin-bottom: 2px; }
 .usj-ticket { display: flex; flex-direction: column; gap: 12px; }

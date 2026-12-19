@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { createHashRouter, Navigate } from 'react-router';
+import TripHeader from './components/layout/TripHeader';
 import AppLayout from './components/layout/AppLayout';
 
 // 各頁面按需載入
@@ -7,6 +8,7 @@ const ItineraryPage = lazy(() => import('./pages/itinerary/ItineraryPage'));
 const TodoLayout = lazy(() => import('./pages/todo/TodoLayout'));
 const TodoListTab = lazy(() => import('./pages/todo/TodoListTab'));
 const EntryQrPage = lazy(() => import('./pages/entry/EntryQrPage'));
+const KixGuide = lazy(() => import('./pages/transit/KixGuide'));
 const UsjPage = lazy(() => import('./pages/usj/UsjPage'));
 const CheckinPage = lazy(() => import('./pages/checkin/CheckinPage'));
 const MapPage = lazy(() => import('./pages/map/MapPage'));
@@ -42,6 +44,7 @@ export const router = createHashRouter([
           { path: '*', element: <Navigate to="/todo" replace /> }
         ]
       },
+      { path: 'kix', element: <><TripHeader /><KixGuide expanded /></>, handle: { title: '關西機場' } },
       { path: 'usj', element: <UsjPage />, handle: { title: '環球影城' } },
       { path: 'checkin', element: <CheckinPage />, handle: { title: '打卡' } },
       { path: 'map', element: <MapPage />, handle: { title: '地圖' } },

@@ -6,29 +6,14 @@ import { useModalContext } from '../../components/modal/ModalContext';
 import Button from '../../components/common/Button';
 import Icon from '../../components/common/Icon';
 import KV from '../../components/common/KV';
-import Fab, { addActions } from '../../components/common/Fab';
 import ImageGallery from '../../components/common/ImageGallery';
 import LinkList, { cleanLinks, normalizeUrl } from '../../components/common/LinkList';
 import { readClipboard, toLinks, useClipboardLink } from '../../components/common/useClipboardLink';
 import { diffDays, mdw } from '../../utils/date';
 import { mapsUrl } from '../../utils/helpers';
-import ChecklistGroups, { openAddItemsForm } from './ChecklistGroups';
-import { openVoiceBag } from './voiceTodo';
 
 const USJ_SITE = 'https://www.usj.co.jp/web/zh/tw';
 const USJ_PLACE = 'ユニバーサル・スタジオ・ジャパン';
-const LIST_KEY = 'usjList';
-const MODAL_TITLE = '管理環球影城清單';
-
-const addItems = () => openAddItemsForm(LIST_KEY, { title: '新增環球影城項目', placeholder: '例如：小小兵瘋狂乘車遊, 吃小小兵造型餐' });
-const usjActions = addActions({
-  voiceDesc: '用說的快速加入想玩的設施', textDesc: '手動新增項目',
-  onText: addItems,
-  onVoice: () => openVoiceBag(addItems, {
-    listKey: LIST_KEY, noun: '項目', title: '語音加入環球影城清單', placeholder: '例如：「想玩瑪利歐賽車、小小兵還有大白鯊」'
-  })
-});
-
 export default function UsjTab() {
   const usj = useTripStore((s) => s.usj);
   const trip = useTripStore((s) => s.trip);
@@ -80,9 +65,6 @@ export default function UsjTab() {
           </div>
         )}
       </article>
-
-      <ChecklistGroups listKey={LIST_KEY} progressLabel="環球影城進度" unit="已完成" modalTitle={MODAL_TITLE} />
-      <Fab label="新增環球影城項目" actions={usjActions} />
     </>
   );
 }

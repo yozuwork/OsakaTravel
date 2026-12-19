@@ -1,0 +1,33 @@
+﻿.usj-trip { width:100%; min-width:0; max-width:680px; margin:0 auto; padding-bottom:70px; font-size:14px; line-height:1.8; }
+.usj-trip header { background:var(--navy); color:white; padding:16px; border-radius:16px; }
+.usj-trip header small { color:#ffc8bf; font-weight:700; }
+.usj-trip h2 { font-size:clamp(18px,5vw,24px); margin:3px 0 14px; }
+.usj-stations { display:flex; font-size:13px; gap:6px; }
+.usj-stations b { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.usj-stations b + b { flex:1; }
+.usj-stations b + b::before { content:''; height:3px; background:#74bdf8; flex:1; border-radius:2px; }
+.usj-stations b:nth-child(3)::before { background:#ffae65; }
+.usj-stations b:last-child::before { background:#ff8588; }
+.usj-trip p { margin:10px 0; }
+.usj-trip header p { margin-bottom:0; font-size:12px; color:#dfe7f7; }
+.usj-trip h3 { display:flex; align-items:center; gap:10px; font-size:18px; margin:24px 0 6px; line-height:1.5; }
+.usj-trip h3 span { background:var(--red); color:white; font-size:13px; padding:5px 8px; border-radius:8px; }
+.usj-trip strong { color:var(--red-dark); font-size:13px; }
+.usj-trip figure { margin:14px 0 18px; }
+.usj-zoom { position:relative; width:100%; display:block; background:white; border:1px solid #dedfe6; padding:0; overflow:hidden; border-radius:12px; cursor:zoom-in; }
+.usj-trip img { display:block; width:100%; }
+.usj-zoom .rail-diagram { aspect-ratio:2.25; object-fit:cover; }
+.usj-zoom i { position:absolute; bottom:0; right:0; padding:6px 9px; background:#192643ce; color:white; border-radius:9px 0 0; font-size:13px; }
+.usj-trip figcaption,.usj-trip footer { color:var(--muted); font-size:12px; margin-top:7px; line-height:1.7; }
+.usj-trip a { color:var(--red-dark); font-weight:700; text-underline-offset:3px; }
+.usj-trip figcaption a { margin-right:5px; white-space:nowrap; }
+.usj-trip aside { background:var(--red-bg); border-left:4px solid var(--red); border-radius:0 12px 12px 0; padding:14px; }
+.usj-trip aside p { margin:4px 0 0; }
+.usj-trip details { border-bottom:1px solid var(--navy-line); }
+.usj-trip summary { cursor:pointer; font-weight:800; padding:12px 0; }
+.usj-trip footer { margin-top:18px; }
+.usj-trip dialog { border:0; padding:10px; border-radius:14px; width:min(94vw,960px); max-width:94vw; }
+.usj-trip dialog::backdrop { background:#101829ce; }
+.usj-trip dialog div { overflow:auto; max-height:72dvh; margin-bottom:10px; }
+.usj-trip dialog img { width:max(100%, min(1000px, var(--photo-width, 660px))); max-width:none; }
+.usj-trip figure:has(img[src*="covers/"]) dialog { --photo-width:1000px; }

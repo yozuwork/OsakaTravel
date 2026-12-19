@@ -30,10 +30,21 @@ export default function CloudSyncStatus() {
   }, [saving]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const state = failed ? 'error' : phase;
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const refresh = () => setOffline(!navigator.onLine);
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', refresh);
+    return () => {
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', refresh);
+    };
+  }, []);
+  const state = offline ? 'offline' : failed ? 'error' : phase;
   return (
     <div className={'sync-pill' + (state !== 'hidden' ? ' is-show' : '')} data-state={state}
       role={failed ? 'alert' : 'status'} aria-live="polite">
+      {state === 'offline' && <><Icon bi="wifi-off" />離線中 · 顯示本機資料</>}
       {state === 'error' && <><Icon bi="exclamation-triangle-fill" />雲端同步失敗，會自動重試；請確認網路</>}
       {state === 'saving' && <><span className="sync-pill__spin" aria-hidden="true" />同步中…</>}
       {state === 'saved' && <><Icon bi="cloud-check-fill" />已儲存到雲端</>}

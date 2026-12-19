@@ -77,7 +77,11 @@ export function createCloudSync({ name, store, select = (s) => s, normalize = (s
       const pending = saved?.pending || {};
       const owned = select(pending);
       s.pending = { ...Object.fromEntries(Object.entries(pending).filter(([key]) => Object.hasOwn(owned, key))), ...s.pending };
-      if (saved?.data) applyState(s, normalize({ ...saved.data, ...s.pending }));
+      if (saved?.data) {
+        applyState(s, normalize({ ...saved.data, ...s.pending }));
+        // Allow cached views immediately. Keep s.ready false until the first server snapshot.
+        ready(true);
+      }
       const legacy = migrate ? await migrate(path) : null;
       let legacyProcessed = false;
       let legacyFinished = false;

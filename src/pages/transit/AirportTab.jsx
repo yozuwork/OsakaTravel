@@ -1,3 +1,4 @@
+import KixGuide from './KixGuide';
 import { useNavigate } from 'react-router';
 import Icon from '../../components/common/Icon';
 import Button from '../../components/common/Button';
@@ -14,6 +15,7 @@ export default function AirportTab() {
 
   return (
     <>
+      <KixGuide />
       {AIRPORT_GROUPS.map((g) => (
         <section key={g.id} className="ap-group" aria-labelledby={`ap-${g.id}`}>
           <div className="row-between">

@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './styles/style.css';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .catch((error) => console.warn('離線快取註冊失敗', error));
+}
+
 const PublicSharePage = lazy(() => import('./pages/share/PublicSharePage'));
 const PrivateApp = lazy(() => import('./PrivateApp'));
 function Entry() {

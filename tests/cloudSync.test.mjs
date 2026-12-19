@@ -52,6 +52,18 @@ function harness(initial = {}, saved, options = {}) {
   };
 }
 
+test('cached data is visible offline but pending edits wait for the server', async () => {
+  const h = harness({ title: 'initial' }, { data: { title: 'cached' }, pending: { title: 'edited' } });
+  await h.sync.start('test/user');
+  assert.equal(h.status.getState().readyDocuments.test, true);
+  assert.equal(h.store.getState().title, 'edited');
+  await h.timer();
+  assert.equal(h.writes.length, 0);
+  await h.snapshot({ title: 'remote' });
+  await h.timer();
+  assert.equal(h.writes[0].data.title, 'edited');
+});
+
 test('a toggle during slow cloud loading survives and is written as a partial update', async () => {
   const h = harness({ dialogueAutoplay: true, splashMs: 1200 });
   await h.sync.start('test/user');
