@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { getSettings } from '../../stores/settingsStore';
 import { prefersReducedMotion, usePageTransition } from './PageTransition';
 import {
   BURST_POINTS, EASE_CUT, EASE_IN, EASE_OUT, EASE_POP, HOLD_MS, SPEED_LINES, SPLIT_LEFT, SPLIT_RIGHT,
@@ -144,7 +145,7 @@ export function useMangaDaySwitch({ current, onSwitch, getInfo, anchorRef, bound
     }
     if (next === latest.current.current) return;
     runLocked(async () => {
-      if (prefersReducedMotion() || !r.root.current || !anchorRef.current || !boundsRef.current) { latest.current.onSwitch(next); return; }
+      if (!getSettings().dayTransition || prefersReducedMotion() || !r.root.current || !anchorRef.current || !boundsRef.current) { latest.current.onSwitch(next); return; }
       p.active = true;
       p.target = next;
       try {

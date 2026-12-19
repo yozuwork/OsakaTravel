@@ -272,6 +272,7 @@ test('trip load, backup import, reset and pending replay exclude shared metadata
   const metadata = { shareLink: 'public', sharedSettings: { splashMs: 3000 } };
   h.caches.set('osakaTravel', { pending: { shareLink: null, sharedSettings: null } });
   const api = loadStore(h, 'trip', {
+    applyDay2UsjBooking: (state) => state,
     defaultState: () => ({ seed: 10, trip: {}, items: [], ui: {}, dialogue: {} }),
     DEFAULT_CHARACTERS: [], HOTEL: {}, localStorage: { getItem: () => null }, STORAGE_KEY: 'trip'
   }, 'startTripSync, useTripStore, replaceTrip, resetTrip, selectTripData');

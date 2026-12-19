@@ -12,6 +12,7 @@ import { createCloudSync } from '../services/cloudSync';
 const KEY = 'osaka-settings';
 
 export const DEFAULT_SETTINGS = {
+  dayTransition: true,
   splashMs: 1200,          // 開啟畫面至少停留多久（毫秒，從頁面開始載入算起）
   splashFirstOnly: false,  // true：只有第一次打開停 splashMs，之後用預設 1.2 秒
   dialogueAutoplay: true,  // 開啟畫面消失後自動播放角色對話

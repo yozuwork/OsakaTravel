@@ -173,6 +173,12 @@ function SettingsModal() {
       </section>
 
       <section className="setting-group">
+        <h3 className="setting-group__title"><Icon bi="calendar" />行程</h3>
+        <SwitchRow label="切換日期時播放過場動畫" desc="關閉後，點選日期或左右滑動會直接切換行程。"
+          checked={s.dayTransition} onChange={(v) => setSettings({ dayTransition: v })} />
+      </section>
+
+      <section className="setting-group">
         <h3 className="setting-group__title"><Icon bi="grid-3x3-gap-fill" />選單順序</h3>
         <span className="field__hint">拖曳調整順序；前 {NAV_MAIN_COUNT} 個顯示在底部選單，其餘收在「更多」</span>
         <NavOrderEditor order={s.navOrder} />
