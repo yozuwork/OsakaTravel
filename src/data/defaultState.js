@@ -3,9 +3,10 @@ import { addDays } from '../utils/date';
 import { defaultDialogue } from './dialogueScript';
 import { withOnlineCovers } from './itineraryCovers';
 import { day1EveningItems } from './day1Evening';
+import { applyDay2UsjBooking } from './day2Usj';
 
 /** 範例資料版本：更新預設行程時 +1，並在 tripStore 的 upgradeSample 補上對應判斷 */
-export const SAMPLE_SEED = 10;
+export const SAMPLE_SEED = 11;
 
 /** DAY4：中之島藝術與建築散步、梅田夜景。時間區間放在備註供詳情查看。 */
 export function day4Items() {
@@ -90,7 +91,7 @@ export function withCovers(items) {
 
 export function defaultState() {
   const start = '2026-12-21';
-  return {
+  return applyDay2UsjBooking({
     v: 1,
     seed: SAMPLE_SEED,
     trip: { name: '大阪冬旅', en: 'Osaka', from: '台北', to: '大阪', startDate: start, days: 5 },
@@ -141,5 +142,5 @@ export function defaultState() {
     /* 角色對話：角色與劇本（可在「編輯對話」修改） */
     dialogue: defaultDialogue(),
     ui: { day: 0, showDone: true, spot: 4 }
-  };
+  });
 }

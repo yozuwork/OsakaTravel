@@ -140,6 +140,34 @@
   .journey-filters button { padding: 8px 10px; font-size: 11px; }
   .journey-view .ck-stop { padding: 12px; }
 }
+/* 打卡頁採用緊湊列表，縮小日期、照片與卡片留白。 */
+.journey-view--checkin { padding-top: 12px; }
+.journey-view--checkin .journey-days { gap: 6px; padding: 0 0 12px; }
+.journey-view--checkin .journey-days button { flex-basis: 76px; padding: 10px 8px; }
+.journey-view--checkin .journey-days button > span:first-child { margin-bottom: 4px; font-size: 9px; }
+.journey-view--checkin .journey-days strong { font-size: 11px; }
+.journey-view--checkin .ck-day { padding: 8px 0 12px; gap: 8px; }
+.journey-view--checkin .ck-day__date { font-size: 11px; }
+.journey-view--checkin .journey-filters { padding: 12px 0; gap: 6px; }
+.journey-view--checkin .journey-filters button { min-height: 36px; padding: 6px 10px; }
+.journey-view--checkin .ck-list { gap: 8px; }
+.journey-view--checkin .ck-stop { padding: 10px; gap: 8px; }
+.journey-view--checkin .ck-stop__row { grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
+.journey-view--checkin .ck-stop__cover,
+.journey-view--checkin .ck-stop__no { width: 52px; height: 58px; font-size: 20px; }
+.journey-view--checkin .ck-stop__title { font-size: 14px; line-height: 1.4; margin: 2px 0; }
+.journey-view--checkin .ck-stop__time,
+.journey-view--checkin .ck-stop__meta { font-size: 10px; }
+.journey-view--checkin .ck-stop__btns { padding-top: 6px; }
+.journey-view--checkin .ck-stampbtn,
+.journey-view--checkin .ck-shoot { padding: 6px 10px; }
+.journey-view--checkin .ck-rowstamp { width: 40px; height: 40px; margin: 0; }
+.journey-view--checkin .ck-thumb { height: 50px; }
+.journey-view--checkin .ck-sec { margin: 24px 0 12px; }
+.journey-view--checkin .ck-sec h2 { font-size: 16px; }
+.journey-view--checkin .ck-sec span { font-size: 11px; }
+.journey-view--checkin .ck-empty { padding: 16px; }
+.journey-view--checkin .ck-grp__grid { grid-template-columns: repeat(auto-fill, minmax(90px, 120px)); gap: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   .journey-hero__copy, .journey-art { animation: journey-enter .55s ease-out both; }
   .journey-art { animation-delay: .1s; }

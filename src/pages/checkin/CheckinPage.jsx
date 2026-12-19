@@ -135,8 +135,7 @@ export default function CheckinPage() {
 
   return (
     <div className="journey-view journey-view--checkin">
-      <JourneyHeader kind="checkin" trip={trip} day={day} onDay={setDay} count={stops.length} stamped={stampedCount} photos={totalCards} image={stops.find((s) => s.item.image)?.item.image} />
-      <div className="journey-toolbar"><div><span className="journey-eyebrow">YOUR TRAVEL JOURNAL</span><h2>走過的地方，都是收藏。</h2><p>先蓋章記錄抵達，再拍一張屬於你的明信片。</p></div></div>
+      <JourneyHeader compact kind="checkin" trip={trip} day={day} onDay={setDay} />
 
       <div className="ck-page">
         <div className="ck-day">
