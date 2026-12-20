@@ -34,5 +34,26 @@
     } catch (e) { /* 讀不到就用內建圖片 */ }
   </script>
   <div id="root"></div>
+<script>
+function addGuide(){
+ const grid=document.querySelector('.more-panel__grid');
+ const more=document.querySelector('.tabbar__more');
+ for(const [parent,cls] of [[grid,'more-item'],[more?.parentElement,'tabbar']]){
+  if(!parent||parent.querySelector('[data-guide]'))continue;
+  const a=document.createElement('a');
+  a.href='./tax-free.html';a.dataset.guide='tax-free';
+  a.className=grid===parent?'more-item':'tabbar__item tabbar__item--extra';
+  a.innerHTML='<span class="'+cls+'__icon"><i class="bi bi-receipt"></i></span><span class="'+cls+'__label">免稅專區</span>';
+  if(parent===grid){
+   const empty=grid.querySelector('.more-item--empty');
+   if(empty)empty.hidden=true;
+   if(empty)empty.style.display='none';
+   grid.insertBefore(a,empty);
+  }else parent.insertBefore(a,more);
+ }
+}
+new MutationObserver(addGuide).observe(document.getElementById('root'),{childList:true,subtree:true});
+addGuide();
+</script>
 </body>
 </html>
