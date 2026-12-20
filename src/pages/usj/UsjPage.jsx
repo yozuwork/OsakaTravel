@@ -78,6 +78,21 @@ function TicketWallet({ uid }) {
   return <article className="card card--pad" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:12,marginBottom:16,overflowWrap:'anywhere'}}>
     <h2 className="section-title"><Icon name="qr" /> 入園 QR Code</h2>
     <div className="small muted">12/22（二） · 成人 × 3　任天堂世界 13:30</div>
+    <details style={{background:'#fff5e8',color:'#202d48',padding:'10px 12px',borderRadius:12,lineHeight:1.65,fontSize:14}}>
+      <summary style={{cursor:'pointer',fontWeight:750}}>3 人都有入場保證券，不用搶整理券<br/><span style={{fontWeight:500}}>13:30 任天堂世界 · 查看入場步驟</span></summary>
+      <div style={{borderTop:'1px solid #decdb8',marginTop:8,paddingTop:8}}>
+        <b>早上｜影城大門</b><br/>依序出示原始 PDF 第 4、6、8 頁，每人一張。<br/>
+        <b>13:15｜建議抵達任天堂世界入口</b><br/>先備好第 1、2、3 頁。13:15 是建議集合時間。<br/>
+        <b>13:30｜按票面時間進入園區</b><br/>每人出示一張保證券，逾時失效。這三張券只保證進入任天堂世界，遊樂設施仍要排隊。
+        <a href="https://www.usj.co.jp/web/zh/tw/enjoy/numbered-ticket/timed-entry-ticket-category" target="_blank" rel="noreferrer">保證券說明</a>
+      </div>
+    </details>
+    <aside aria-label="官方 App 使用建議" style={{fontSize:14,lineHeight:1.6,padding:'10px 12px',borderRadius:12,background:'#eef4fa',color:'#202d48'}}>
+      <strong>需要下載 USJ 官方 App 嗎？</strong>
+      <div>不用。三人都有 13:30 的任天堂世界入場保證券，出示各自的完整票面即可。</div>
+      <div>建議一人下載，方便查即時排隊時間，也能用地圖找遊樂設施、餐廳和洗手間。</div>
+      <a href="https://www.usj.co.jp/web/zh/tw/enjoy/numbered-ticket/app/timed-entry-ticket" target="_blank" rel="noreferrer" style={{display:'inline-block',paddingTop:6,fontWeight:700,textDecoration:'underline'}}>USJ 官方 App 介紹與下載 ↗</a>
+    </aside>
     {(!pdf || verified) && <div className="usj-pages">
       {tickets.map(([name, pages]) => (
         <div key={name}>
@@ -105,7 +120,7 @@ function TicketWallet({ uid }) {
       {url && <Button size="sm" variant="danger" disabled={busy} onClick={remove}>移除</Button>}
     </div>
     {pdf && !verified && <strong className="small">無法確認票券頁碼，請開啟完整 PDF，手動找到對應的 QR Code。</strong>}
-    <div className="small muted">請出示完整原票，勿裁切或截圖。{verified && pdf && '若未自動跳頁，請滑到上方標示的頁碼。'}手機請另存 PDF 備用。</div>
+    <div className="small muted">請出示完整 PDF 票面，勿裁切、加工或只出示 QR Code 截圖。{verified && pdf && '若未自動跳頁，請滑到上方標示的頁碼。'}手機請另存 PDF 備用。</div>
   </article>;
 }
 import { useTripStore } from '../../stores/tripStore';
