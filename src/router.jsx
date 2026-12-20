@@ -45,6 +45,7 @@ export const router = createHashRouter([
         ]
       },
       { path: 'kix', element: <><TripHeader /><KixGuide expanded /></>, handle: { title: '關西機場' } },
+      { path: 'tax-free', element: <iframe title="免稅專區" src="./tax-free.html" style={{ width: '100%', height: 'calc(100dvh - 100px)', border: 0, display: 'block' }} />, handle: { title: '免稅專區' } },
       { path: 'usj', element: <UsjPage />, handle: { title: '環球影城' } },
       { path: 'checkin', element: <CheckinPage />, handle: { title: '打卡' } },
       { path: 'map', element: <MapPage />, handle: { title: '地圖' } },
